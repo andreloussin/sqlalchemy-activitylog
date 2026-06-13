@@ -1,0 +1,91 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sqlalchemy-activitylog"
+version = "0.1.0"
+description = "A comprehensive activity logging package for SQLAlchemy 2.0, inspired by Laravel Spatie Activity Log"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [
+    {name = "sqlalchemy-activitylog contributors"},
+]
+license = {text = "MIT"}
+keywords = [
+    "sqlalchemy",
+    "activity-log",
+    "audit-trail",
+    "change-tracking",
+    "event-logging",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Framework :: SQLAlchemy",
+    "Topic :: Database",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+dependencies = [
+    "sqlalchemy>=2.0,<3.0",
+    "typing-extensions>=4.5",
+]
+
+[project.optional-dependencies]
+fastapi = ["fastapi>=0.100", "starlette>=0.20"]
+flask = ["flask>=2.3"]
+cli = ["typer>=0.9", "click>=8.1"]
+postgres = ["psycopg[binary]>=3.0"]
+mysql = ["pymysql>=1.1"]
+dev = [
+    "pytest>=7.4",
+    "pytest-cov>=4.1",
+    "pytest-asyncio>=0.21",
+    "black>=23.0",
+    "ruff>=0.1",
+    "mypy>=1.5",
+    "sqlalchemy-stubs>=0.4",
+]
+docs = [
+    "mkdocs>=1.5",
+    "mkdocs-material>=9.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/yourusername/sqlalchemy-activitylog"
+Documentation = "https://sqlalchemy-activitylog.readthedocs.io"
+Repository = "https://github.com/yourusername/sqlalchemy-activitylog"
+Issues = "https://github.com/yourusername/sqlalchemy-activitylog/issues"
+
+[project.scripts]
+activitylog = "sqlalchemy_activitylog.cli.main:app"
+
+[tool.setuptools]
+packages = ["sqlalchemy_activitylog"]
+
+[tool.black]
+line-length = 100
+target-version = ["py311"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+select = ["E", "F", "I", "UP"]
+
+[tool.mypy]
+python_version = "3.11"
+check_untyped_defs = true
+strict_optional = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+asyncio_mode = "auto"
+addopts = "--cov=sqlalchemy_activitylog --cov-report=term-missing"
