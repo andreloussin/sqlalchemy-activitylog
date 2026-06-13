@@ -164,55 +164,6 @@ class ActivityLogger:
 
         return activity
 
-    def restore(
-        self,
-        subject: Any,
-        causer: Optional[Any] = None,
-        session: Optional[Session] = None,
-    ) -> Optional[Activity]:
-        """
-        Log a restore event (for soft-deletes).
-        
-        Args:
-            subject: The model being restored
-            causer: Optional user performing the restore
-            session: SQLAlchemy session
-        
-        Returns:
-            The created Activity instance
-        """
-        options = getattr(subject.__class__, "__activitylog__", None)
-        
-        if not options:
-            return None
-
-        # Get current values
-        from sqlalchemy import inspect as sa_inspect
-        mapper = sa_inspect(subject.__class__)
-        attributes = {}
-
-        for attr in mapper.columns:
-            if options.should_log_attribute(attr.name):
-                value = getattr(subject, attr.name, None)
-                attributes[attr.name] = value
-
-        properties = {"attributes": attributes}
-
-        if not causer:
-            causer = self.config.get_causer()
-
-        description = options.get_description("restore", subject, causer)
-
-        return self._create_activity(
-            log_name=options.log_name,
-            event="restore",
-            subject=subject,
-            causer=causer,
-            properties=properties,
-            description=description,
-            session=session,
-        )
-
 
 class ManualActivityLogger:
     """

@@ -10,7 +10,7 @@ from .batch import activity_batch, BatchContext
 from .config import ActivityLogConfig, get_config, set_config
 from .logger import ActivityLogger, ManualActivityLogger
 from .models import Activity, create_activity_model
-from .mixins import LogsActivity, SoftDeleteMixin
+from .mixins import LogsActivity
 from .options import LogOptions, LoggingStrategy
 from .query import ActivityQuery, extend_activity_model
 
@@ -27,7 +27,6 @@ __all__ = [
     "LogOptions",
     "LoggingStrategy",
     "ActivityLogConfig",
-    "SoftDeleteMixin",
     # Context managers and helpers
     "BatchContext",
     "ActivityQuery",

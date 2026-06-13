@@ -32,21 +32,25 @@ pip install sqlalchemy-activitylog
 ```
 
 With FastAPI support:
+
 ```bash
 pip install sqlalchemy-activitylog[fastapi]
 ```
 
 With Flask support:
+
 ```bash
 pip install sqlalchemy-activitylog[flask]
 ```
 
 With CLI tools:
+
 ```bash
 pip install sqlalchemy-activitylog[cli]
 ```
 
 With PostgreSQL support:
+
 ```bash
 pip install sqlalchemy-activitylog[postgres]
 ```
@@ -82,19 +86,31 @@ class User(Base, LogsActivity):
 
 ### 2. Create Activity Table
 
-Run the Alembic migration:
+#### Option A: Using Alembic (Recommended)
+
+Initialize the migration file using the Spatie-style CLI tool. It will automatically detect your project's current migration head and append the `activities` table creation seamlessly:
 
 ```bash
+# 1. Publish the migration template into your alembic directory
 activitylog init
-alembic upgrade head
+
+# 2. Run the migration to apply changes to your database
+activitylog migrate
 ```
 
-Or create the table manually:
+_Note: You can also use the standard `alembic upgrade head` command after running `activitylog init` if you prefer._
+
+#### Option B: Manual Creation (For projects not using Alembic)
+
+If you do not use a migration manager, you can import the model and create the table directly through SQLAlchemy's metadata engine:
 
 ```python
-from sqlalchemy_activitylog import Activity
+from my_project.database import engine, Base
+# Importing the model registers it with your local Base metadata
+from sqlalchemy_activitylog.models import Activity
 
-Base.metadata.create_all(engine)  # Creates activities table
+# Create the activities table immediately
+Base.metadata.create_all(engine)
 ```
 
 ### 3. Initialize the Logger
@@ -107,7 +123,7 @@ logger = ActivityLogger(Activity)
 logger.set_causer_resolver(lambda: current_user)
 logger.register_events()  # Register SQLAlchemy event listeners
 
-# Set global logger for manual logging
+# Set global logger
 set_activity_logger(logger)
 ```
 
@@ -186,6 +202,7 @@ class Activity:
 Changes are stored in a single JSON column named `properties`:
 
 **Create event:**
+
 ```json
 {
   "attributes": {
@@ -196,6 +213,7 @@ Changes are stored in a single JSON column named `properties`:
 ```
 
 **Update event:**
+
 ```json
 {
   "attributes": {
@@ -210,6 +228,7 @@ Changes are stored in a single JSON column named `properties`:
 ```
 
 **Delete event:**
+
 ```json
 {
   "old": {
@@ -226,25 +245,25 @@ Configure logging behavior per model:
 ```python
 __activitylog__ = (
     LogOptions.defaults()
-    
+
     # Set log channel
     .use_log_name("users")
-    
+
     # Configure attribute tracking
     .log_all()                              # Log all attributes (default)
     .log_only(["name", "email"])            # Log only these
     .log_except(["password", "token"])      # Log all except these
     .exclude_attributes(["updated_at"])     # Alias for log_except
-    
+
     # Dirty tracking
     .log_only_dirty()                       # Only log changed attributes
-    
+
     # Empty log handling
     .dont_submit_empty_logs()               # Don't log if nothing changed
-    
+
     # Attribute filters
     .dont_log_if_attributes_changed_only(["updated_at"])  # Ignore timestamp-only changes
-    
+
     # Descriptions
     .set_description(
         lambda event, subject, causer: f"User {subject.name} was {event}"
@@ -284,7 +303,7 @@ with activity_batch():
     db.add(User(name="Alice"))
     db.add(User(name="Bob"))
     db.commit()
-    
+
     # All activities share the same batch_uuid
 ```
 
@@ -357,18 +376,18 @@ from sqlalchemy_activitylog import SoftDeleteMixin
 
 class User(Base, LogsActivity, SoftDeleteMixin):
     __tablename__ = "users"
-    
+
     id = Column(Integer, primary_key=True)
     name = Column(String)
     deleted_at = Column(DateTime, nullable=True)
-    
+
     __activitylog__ = LogOptions.defaults().use_log_name("users")
 
 # Soft delete
-user.soft_delete(activity_logger=logger)
+user.soft_delete()
 
 # Restore
-user.restore(activity_logger=logger)
+user.restore()
 ```
 
 ### Custom Activity Model

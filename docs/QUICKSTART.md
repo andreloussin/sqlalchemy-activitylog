@@ -9,11 +9,13 @@ pip install sqlalchemy-activitylog
 ```
 
 For FastAPI:
+
 ```bash
 pip install "sqlalchemy-activitylog[fastapi]"
 ```
 
 For Flask:
+
 ```bash
 pip install "sqlalchemy-activitylog[flask]"
 ```
@@ -34,12 +36,12 @@ Base = declarative_base()
 
 class User(Base, LogsActivity):
     __tablename__ = "users"
-    
+
     id = Column(Integer, primary_key=True)
     name = Column(String(255), nullable=False)
     email = Column(String(255), unique=True)
     created_at = Column(DateTime, default=datetime.utcnow)
-    
+
     # Configure activity logging
     __activitylog__ = (
         LogOptions.defaults()
@@ -52,13 +54,13 @@ class User(Base, LogsActivity):
 
 class Post(Base, LogsActivity):
     __tablename__ = "posts"
-    
+
     id = Column(Integer, primary_key=True)
     title = Column(String(500))
     content = Column(String)
     author_id = Column(Integer)
     published = Column(Integer, default=0)
-    
+
     __activitylog__ = (
         LogOptions.defaults()
         .use_log_name("posts")
@@ -68,7 +70,7 @@ class Post(Base, LogsActivity):
 
 ## Step 3: Create Activity Table
 
-Using Alembic:
+Using Alembic (Recommended):
 
 ```bash
 # Initialize migrations if you haven't already
@@ -78,19 +80,21 @@ alembic init alembic
 activitylog init
 
 # Run migration
-alembic upgrade head
+activitylog migrate
 ```
 
 Or manually with SQLAlchemy:
 
 ```python
 from sqlalchemy import create_engine
-from models import Base
-from sqlalchemy_activitylog import Activity
+# 1. IMPORTANT: Import the Base object from your own application models
+from my_project.models import Base
+# 2. Import the Activity model to automatically register it into your Base metadata
+from sqlalchemy_activitylog.models import Activity
 
 engine = create_engine("postgresql://user:password@localhost/mydb")
 
-# Create all tables including activities
+# 3. Create all tables including the newly registered activities table
 Base.metadata.create_all(engine)
 ```
 
@@ -197,14 +201,14 @@ def publish_post(post_id: int, db: Session = Depends(get_db)):
     post = db.query(Post).filter(Post.id == post_id).first()
     post.published = True
     db.commit()
-    
+
     # Manually log the publication
     activity()
         .event("published")
         .performed_on(post)
         .with_properties({"status": "live"})
         .log(f"Post '{post.title}' published to production", session=db)
-    
+
     return post
 ```
 
@@ -229,7 +233,7 @@ def get_changes(db: Session, activity_id: int):
     """Get formatted changes from an activity."""
     activity = db.query(Activity).filter_by(id=activity_id).first()
     changes = activity.changes
-    
+
     return {
         "event": activity.event,
         "changes": changes,
@@ -270,7 +274,7 @@ with activity_batch():
     db.add(User(name="Alice"))
     db.add(User(name="Bob"))
     db.commit()
-    
+
     # All activities created above have the same batch_uuid
 ```
 
@@ -280,36 +284,14 @@ with activity_batch():
 class Post(Base, LogsActivity):
     __tablename__ = "posts"
     # ... columns ...
-    
+
     __activitylog__ = (
         LogOptions.defaults()
         .set_description(
-            lambda event, subject, causer: 
+            lambda event, subject, causer:
                 f"Post '{subject.title}' was {event} by {causer.name}"
         )
     )
-```
-
-### Soft Delete
-
-```python
-from sqlalchemy_activitylog import SoftDeleteMixin
-from datetime import datetime
-
-class User(Base, LogsActivity, SoftDeleteMixin):
-    __tablename__ = "users"
-    # ... columns ...
-    deleted_at = Column(DateTime, nullable=True)
-
-# Soft delete
-user.soft_delete(activity_logger=logger)
-
-# Check if deleted
-if user.is_deleted():
-    print("User is soft-deleted")
-
-# Restore
-user.restore(activity_logger=logger)
 ```
 
 ## Next Steps

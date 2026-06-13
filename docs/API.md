@@ -87,13 +87,6 @@ def log(
     properties: Optional[dict] = None,
 ) -> Activity:
     """Create a manual activity entry."""
-
-def restore(
-    subject: Any,
-    causer: Optional[Any] = None,
-    session: Optional[Session] = None,
-) -> Optional[Activity]:
-    """Log a restore event (for soft-deletes)."""
 ```
 
 ### `ManualActivityLogger`
@@ -272,27 +265,6 @@ def caused_activities(
     activity_model: Optional[Type] = None
 ) -> list:
     """Get activities caused by a user."""
-```
-
-### `SoftDeleteMixin`
-
-Mixin for soft delete support.
-
-#### Methods
-
-```python
-def is_deleted(self) -> bool:
-    """Check if soft-deleted."""
-
-def restore(
-    activity_logger: Optional[ActivityLogger] = None
-) -> None:
-    """Restore soft-deleted record."""
-
-def soft_delete(
-    activity_logger: Optional[ActivityLogger] = None
-) -> None:
-    """Soft delete this record."""
 ```
 
 ## Query Helpers

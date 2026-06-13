@@ -2,12 +2,9 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Optional, Type
+from typing import Any, Optional, Type
 
 from .options import LogOptions
-
-if TYPE_CHECKING:
-    from .logger import ActivityLogger
 
 
 class LogsActivity:
@@ -116,41 +113,3 @@ class LogsActivity:
         )
 
         return query.all()
-
-
-class SoftDeleteMixin:
-    """
-    Mixin for soft delete support.
-    
-    Automatically logs delete/restore events if a deleted_at column exists.
-    """
-
-    # Subclasses should define: deleted_at: Mapped[Optional[datetime]]
-
-    def is_deleted(self) -> bool:
-        """Check if this model is soft-deleted."""
-        return getattr(self, "deleted_at", None) is not None
-
-    def restore(self, activity_logger: Optional[ActivityLogger] = None) -> None:
-        """Restore a soft-deleted model."""
-        from datetime import datetime
-        
-        if activity_logger is None:
-            raise ValueError("activity_logger must be provided")
-
-        self.deleted_at = None
-        activity_logger.restore(self)
-
-    def soft_delete(self, activity_logger: Optional[ActivityLogger] = None) -> None:
-        """Soft delete this model."""
-        from datetime import datetime
-        
-        self.deleted_at = datetime.utcnow()
-        
-        if activity_logger:
-            activity_logger.log(
-                description=f"{self.__class__.__name__} soft-deleted",
-                log_name="default",
-                event="deleted",
-                subject=self,
-            )
